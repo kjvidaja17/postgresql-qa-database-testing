@@ -22,6 +22,33 @@ The project simulates an e-commerce database and validates data integrity, datab
 - PowerShell
 - Git and GitHub
 
+## Continuous Integration (CI)
+
+Automated database tests are executed through GitHub Actions whenever changes are pushed to the `main` branch or a pull request targets `main`.
+
+The workflow uses a GitHub-hosted Ubuntu environment with a PostgreSQL 18 service.
+
+### CI Pipeline
+
+1. Check out the GitHub repository.
+2. Start a PostgreSQL 18 database service.
+3. Install the PostgreSQL command-line client.
+4. Create the test database.
+5. Execute the database schema and sample data scripts.
+6. Run the PowerShell automated test runner.
+7. Validate all 29 test results.
+8. Upload timestamped execution logs as workflow artifacts.
+
+### CI Test Results
+
+- Total automated test cases: 29
+- Expected passing tests: 29
+- Expected failures: 0
+- Execution logs: Available as GitHub Actions artifacts.
+- Artifact retention: 14 days.
+
+The workflow also supports manual execution through GitHub Actions.
+
 ## Database Design
 
 The project uses four related tables:
