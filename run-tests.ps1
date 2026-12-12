@@ -31,10 +31,11 @@ try {
     $psqlArguments = @(
         "-X",
         "-v", "ON_ERROR_STOP=1",
+        "-h", "localhost",
         "-U", "postgres",
         "-d", "qa_ecommerce_test",
         "-f", ".\sql\run_all_tests.sql"
-    )
+)
 
     Write-Host ""
     Write-Host "Executing SQL test suite..."
