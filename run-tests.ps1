@@ -28,13 +28,15 @@ Write-Host "========================================"
 Push-Location $projectRoot
 
 try {
+    $masterSqlFile = Join-Path (Join-Path $projectRoot "sql") "run_all_tests.sql"
+
     $psqlArguments = @(
         "-X",
         "-v", "ON_ERROR_STOP=1",
         "-h", "localhost",
         "-U", "postgres",
         "-d", "qa_ecommerce_test",
-        "-f", ".\sql\run_all_tests.sql"
+        "-f", $masterSqlFile
 )
 
     Write-Host ""
