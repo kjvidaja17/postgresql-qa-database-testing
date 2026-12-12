@@ -1,4 +1,5 @@
 # PostgreSQL Database Testing Project
+[![PostgreSQL QA Tests](https://github.com/kjvidaja17/postgresql-qa-database-testing/actions/workflows/postgresql-qa.yml/badge.svg?branch=main)](https://github.com/kjvidaja17/postgresql-qa-database-testing/actions/workflows/postgresql-qa.yml)
 
 A QA portfolio project demonstrating database testing techniques using PostgreSQL, SQL, PL/pgSQL, and PowerShell.
 
