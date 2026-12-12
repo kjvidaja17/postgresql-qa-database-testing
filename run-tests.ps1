@@ -53,11 +53,16 @@ finally {
 }
 
 # Count unique test IDs, even when log messages span multiple lines
+# ============================================
+# ANALYZE TEST RESULTS
+# ============================================
+
 $logContent = Get-Content -Path $logPath -Raw
 
+# Identify successful tests
 $passMatches = [regex]::Matches(
     $logContent,
-    'DB-(\d{3})\s*PASS:'
+    'DB-(\d{3})\s+PASS:'
 )
 
 $passIds = @(
@@ -66,26 +71,69 @@ $passIds = @(
         Sort-Object -Unique
 )
 
-$passCount = $passIds.Count
+# Identify failed tests
+$failMatches = [regex]::Matches(
+    $logContent,
+    'DB-(\d{3})\s+FAIL:'
+)
 
-# Verify that every expected test ID is present
+$failedIds = @(
+    $failMatches |
+        ForEach-Object { $_.Groups[1].Value } |
+        Sort-Object -Unique
+)
+
+$passCount = $passIds.Count
+$failedCount = $failedIds.Count
+
+# Identify tests that did not execute
 $expectedIds = @(1..29 | ForEach-Object { '{0:D3}' -f $_ })
 
-$missingIds = @(
-    $expectedIds | Where-Object { $_ -notin $passIds }
+$notExecutedIds = @(
+    $expectedIds | Where-Object {
+        $_ -notin $passIds -and $_ -notin $failedIds
+    }
 )
 
 # Determine overall test result
-if ($psqlExitCode -eq 0 -and $missingIds.Count -eq 0) {
+if (
+    $psqlExitCode -eq 0 -and
+    $failedCount -eq 0 -and
+    $notExecutedIds.Count -eq 0
+) {
     $result = "PASS"
     $summary = "RESULT: PASS | Passed: $passCount/29 | Failed: 0"
 }
 else {
     $result = "FAIL"
-    $summary = "RESULT: FAIL | Passed: $passCount/29 | Review log for errors."
+
+    if ($failedCount -gt 0) {
+        $failedList = (
+            $failedIds |
+            ForEach-Object { "DB-$_" }
+        ) -join ", "
+
+        $failureDescription = "Failed IDs: $failedList"
+    }
+    elseif ($psqlExitCode -ne 0) {
+        $failureDescription = "SQL execution error; test ID not identified"
+    }
+    else {
+        $failureDescription = "Missing test results"
+    }
+
+    $summary = "RESULT: FAIL | Passed: $passCount/29 | Failed: $failedCount | $failureDescription"
+
+    if ($notExecutedIds.Count -gt 0) {
+        $summary += " | Not executed: $($notExecutedIds.Count)"
+    }
 }
 
-# Append summary to execution log
+# ============================================
+# FINAL TEST REPORT
+# ============================================
+
+# Save summary in execution log
 Add-Content -Path $logPath -Value ""
 Add-Content -Path $logPath -Value $summary
 
@@ -102,7 +150,7 @@ else {
 Write-Host "Execution log: $logPath"
 Write-Host "========================================"
 
-# Report a failure without closing PowerShell
+# Return a failure status when tests fail
 if ($result -eq "FAIL") {
     throw "The automated database test suite did not pass."
 }
