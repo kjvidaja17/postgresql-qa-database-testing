@@ -77,6 +77,10 @@ The project uses four related tables:
 ~~~text
 postgresql-qa-database-testing/
 │
+├── .github/
+│   └── workflows/
+│       └── postgresql-qa.yml
+│
 ├── sql/
 │   ├── 01_schema.sql
 │   ├── 02_test_data.sql
