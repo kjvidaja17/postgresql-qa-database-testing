@@ -1,0 +1,17 @@
+# PostgreSQL execution logs
+test-results/*.log
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.pgpass
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+
+# Windows files
+Thumbs.db
+Desktop.ini
